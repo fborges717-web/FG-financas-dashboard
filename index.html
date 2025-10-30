@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- TÍTULO ALTERADO -->
+    <title>Dashboard Financeiro | FG FINANÇAS</title>
+    <style>
+        /* ------------------------------------------- */
+        /* 1. VARIÁVEIS, RESET E FONTES (APPLE AESTHETIC) */
+        /* ------------------------------------------- */
+        :root {
+            --bg-color: #F9F9F9;
+            --card-color: #FFFFFF;
+            --text-color: #333333;
+            --secondary-text-color: #8E8E93;
+            --accent-green: #34C759; /* Entrada */
+            --accent-red: #FF453A; /* Saída */
+            --accent-blue: #007AFF; /* Salvar/Ação Secundária */
+            --radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-subtle: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            /* Simula a fonte do sistema da Apple (SF Pro) */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px;
+            line-height: 1.4;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        /* ------------------------------------------- */
+        /* 2. LAYOUT GRID (DESKTOP) */
+        /* ------------------------------------------- */
+        .dashboard-grid {
+            /* Mantém a estrutura de 4 colunas para os KPIs */
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-subtle);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .span-4 { grid-column: span 4; } /* Para Input e Tabela */
+
+        /* ------------------------------------------- */
+        /* 3. MÓDULO DE TRANSAÇÃO RÁPIDA (INPUT & BUTTONS) */
+        /* ------------------------------------------- */
+        .input-card {
+            grid-column: span 4;
+            padding: 30px;
+            margin-bottom: 10px;
+        }
+
+        .input-card form {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--secondary-text-color);
+            margin-bottom: 5px;
+        }
+
+        .input-card input:not([type="radio"]), .input-card select {
+            padding: 12px 15px;
+            border: 1px solid #E5E5E5;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .input-card input:focus {
+            border-color: var(--text-color);
+        }
+
+        /* Agrupamento dos Botões de Ação */
+        .action-buttons-group {
+            display: flex;
+            gap: 10px;
+            align-self: flex-end; 
+            padding-bottom: 2px;
+        }
+
+        /* Estilo para Botões Primários e Secundários (Estilo Apple) */
+        .primary-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .secondary-btn {
+            background-color: #E5E5E5;
+            color: var(--text-color);
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            background-color: #D1D1D6;
+        }
+        
+        /* ------------------------------------------- */
+        /* 4. TOGGLE (ESTILO IOS) */
+        /* ------------------------------------------- */
+        .toggle-container {
+            flex: 0 0 160px;
+        }
+        .toggle-switch {
+            display: flex;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 4px;
+        }
+        .toggle-switch input[type="radio"] {
+            display: none;
+        }
+        .toggle-switch label {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--secondary-text-color);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        #entrada:checked + label {
+            background-color: var(--accent-green);
+            color: var(--card-color);
+            border-radius: 6px;
+            box-shadow: var(--shadow-subtle);
+        }
+        #saida:checked + label {
+            background-color: var(--accent-red);
+            color: var(--card-color);
+            border-radius: 6px;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        /* ------------------------------------------- */
+        /* 5. KPIS E GRÁFICOS */
+        /* ------------------------------------------- */
+        .kpi-card h3 {
+            font-size: 14px;
+            color: var(--secondary-text-color);
+            margin-top: 0;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-value.green { color: var(--accent-green); }
+        .kpi-value.red { color: var(--accent-red); }
+
+        .kpi-insight {
+            font-size: 12px;
+            color: var(--secondary-text-color);
+        }
+        .kpi-insight span.positive { color: var(--accent-green); font-weight: 600; }
+        .kpi-insight span.negative { color: var(--accent-red); font-weight: 600; }
+
+        .chart-placeholder {
+            height: 300px;
+            background-color: #F0F0F0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-text-color);
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        /* ------------------------------------------- */
+        /* CONTROLE DE DADOS (Agora abaixo dos KPIs no desktop) */
+        /* ------------------------------------------- */
+        .data-control-card {
+            grid-column: span 4; /* Ocupa a linha toda abaixo dos KPIs */
+            display: flex;
+            justify-content: flex-end; /* Alinha os botões à direita */
+            gap: 15px;
+            background-color: transparent; /* Torna o card invisível */
+            box-shadow: none;
+            padding: 0;
+            margin-top: -10px; /* Ajusta o espaçamento superior */
+        }
+        .data-control-card button {
+            width: auto; /* Permite que os botões se ajustem ao conteúdo */
+        }
+
+
+        /* ------------------------------------------- */
+        /* 6. TABELA DE MOVIMENTAÇÕES */
+        /* ------------------------------------------- */
+        .table-card {
+            margin-top: 25px;
+        }
+        .table-card h2 {
+            margin-top: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .movement-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .movement-table th, .movement-table td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid #EBEBF5;
+            font-size: 15px;
+        }
+        .movement-table th {
+            font-weight: 600;
+            color: var(--secondary-text-color);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        .movement-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .type-icon {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .type-icon.entrada { background-color: var(--accent-green); }
+        .type-icon.saida { background-color: var(--accent-red); }
+        .value.entrada { color: var(--accent-green); font-weight: 600; }
+        .value.saida { color: var(--accent-red); font-weight: 600; }
+
+        /* ------------------------------------------- */
+        /* 7. MEDIA QUERIES (DESIGN RESPONSIVO) */
+        /* ------------------------------------------- */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr; 
+                gap: 15px; 
+            }
+
+            .span-4 {
+                grid-column: span 1;
+            }
+
+            /* Módulo de Input (Ação Rápida) */
+            .input-card form {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .input-group, .toggle-container {
+                width: 100%; 
+                flex: auto;
+            }
+            
+            /* Agrupamento de Botões de Ação (Grid para melhor distribuição) */
+            .action-buttons-group {
+                width: 100%;
+                display: grid; 
+                grid-template-columns: 1fr 1fr 2fr; /* Limpar, Salvar, Registrar */
+                gap: 8px;
+                margin-top: 10px;
+                align-self: unset; 
+            }
+
+            /* Reduz o tamanho da fonte dos KPIs no mobile */
+            .kpi-card h3 {
+                font-size: 12px;
+            }
+            .kpi-value {
+                font-size: 24px;
+            }
+            
+            /* Controle de Dados - Mobile */
+            .data-control-card {
+                flex-direction: column;
+                padding: 0 25px; /* Adiciona padding para alinhar com os outros cards */
+                margin-top: 0;
+            }
+            .data-control-card button {
+                 width: 100%;
+            }
+
+            /* Tabela: Melhora a legibilidade no mobile */
+            .movement-table th, .movement-table td {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- TÍTULO ALTERADO -->
+        <h1> Dashboard Financeiro | FG FINANÇAS</h1>
+    </header>
+
+    <main class="dashboard-grid">
+
+        <!-- ------------------------------------------- -->
+        <!-- A. MÓDULO DE TRANSAÇÃO RÁPIDA (INPUT) -->
+        <!-- ------------------------------------------- -->
+        <div class="card input-card" id="inputCard">
+            <form id="movementForm">
+                <div class="toggle-container">
+                    <label class="input-group">Tipo de Movimento
+                        <div class="toggle-switch">
+                            <input type="radio" id="entrada" name="tipo" value="entrada" checked>
+                            <label for="entrada">Entrada</label>
+                            <input type="radio" id="saida" name="tipo" value="saida">
+                            <label for="saida">Saída</label>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="input-group" style="flex: 1.5;">
+                    <label for="valor">Valor (R$)</label>
+                    <input type="number" id="valor" step="0.01" required placeholder="Ex: 1500.00">
+                </div>
+
+                <!-- CAMPO: DATA DA TRANSAÇÃO -->
+                <div class="input-group" style="flex: 1.5;">
+                    <label for="dataTransacao">Data da Transação</label>
+                    <input type="date" id="dataTransacao" required>
+                </div>
+
+                <div class="input-group" style="flex: 3;">
+                    <label for="motivo">Motivo/Descrição</label>
+                    <input type="text" id="motivo" required placeholder="Ex: Venda de Produto X, Aluguel, Salário">
+                </div>
+
+                <!-- Botões de Ação Agrupados: Limpar, Salvar, Registrar -->
+                <div class="action-buttons-group">
+                    <button type="button" id="clear-btn" class="secondary-btn">
+                        Limpar
+                    </button>
+                    <button type="button" id="save-btn" class="primary-btn" style="background-color: var(--accent-blue);">
+                        Salvar
+                    </button>
+                    <button type="submit" id="register-btn" class="primary-btn" style="background-color: var(--accent-green);">
+                        + Registrar Entrada
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ------------------------------------------- -->
+        <!-- B. KEY PERFORMANCE INDICATORS (KPIS) -->
+        <!-- ------------------------------------------- -->
+        
+        <div class="card kpi-card">
+            <h3>Saldo Atual Total</h3>
+            <div class="kpi-value" id="kpiSaldoTotal">R$ 0,00</div>
+            <div class="kpi-insight">Disponibilidade Imediata</div>
+        </div>
+
+        <div class="card kpi-card">
+            <h3>Total de Entradas (Mês)</h3>
+            <div class="kpi-value green" id="kpiEntradasMes">R$ 0,00</div>
+            <div class="kpi-insight"><span class="positive">--</span> vs Mês Anterior</div>
+        </div>
+
+        <div class="card kpi-card">
+            <h3>Total de Saídas (Mês)</h3>
+            <div class="kpi-value red" id="kpiSaidasMes">R$ 0,00</div>
+            <div class="kpi-insight"><span class="negative">--</span> vs Mês Anterior (Redução de Custos)</div>
+        </div>
+
+        <div class="card kpi-card">
+            <h3>Fluxo de Caixa Líquido (Mês)</h3>
+            <div class="kpi-value green" id="kpiFluxoLiquido">R$ 0,00</div>
+            <div class="kpi-insight">
+                <div style="font-size: 10px; color: var(--text-color); margin-top: 5px;">
+                    **MBA/AI Insight:** Aguardando primeiros lançamentos para análise.
+                </div>
+            </div>
+        </div>
+        
+        <!-- ------------------------------------------- -->
+        <!-- NOVO CARD DE CONTROLE DE DADOS (Substituindo os Gráficos) -->
+        <!-- ------------------------------------------- -->
+        <div class="data-control-card">
+             <button id="refresh-dashboard-btn" class="primary-btn" style="background-color: var(--text-color);">
+                Atualizar Dashboard (Recalcular)
+            </button>
+            <button id="clear-all-btn" class="primary-btn" style="background-color: var(--accent-red);">
+                Limpar TUDO (Resetar Dados)
+            </button>
+        </div>
+
+        <!-- ------------------------------------------- -->
+        <!-- E. TABELA DE MOVIMENTAÇÕES RECENTES (DETALHE) -->
+        <!-- ------------------------------------------- -->
+        <div class="card span-4 table-card">
+            <h2>Movimentações Recentes</h2>
+            <table class="movement-table">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Data</th>
+                        <th>Motivo</th>
+                        <th>Valor (R$)</th>
+                        <th>Saldo Corrente</th>
+                    </tr>
+                </thead>
+                <tbody id="movementTableBody">
+                    <!-- Dados serão inseridos pelo JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <script>
+        // -------------------------------------------
+        // JAVASCRIPT (UX E LÓGICA DO DASHBOARD)
+        // -------------------------------------------
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('movementForm');
+            const toggleRadios = document.querySelectorAll('input[name="tipo"]');
+            const registerBtn = document.getElementById('register-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const refreshBtn = document.getElementById('refresh-dashboard-btn');
+            const clearAllBtn = document.getElementById('clear-all-btn');
+            const tableBody = document.getElementById('movementTableBody');
+            
+            // Variável para o novo campo de data
+            const dataTransacaoInput = document.getElementById('dataTransacao');
+
+            // Variáveis KPI (referenciando os IDs)
+            const kpiSaldoTotal = document.getElementById('kpiSaldoTotal');
+            const kpiEntradasMes = document.getElementById('kpiEntradasMes');
+            const kpiSaidasMes = document.getElementById('kpiSaidasMes');
+            const kpiFluxoLiquido = document.getElementById('kpiFluxoLiquido');
+
+            const SAVE_KEY = 'financeDashboardMovements';
+            let movements = []; 
+
+            // Funções de Persistência (localStorage)
+            const loadMovements = () => {
+                const savedData = localStorage.getItem(SAVE_KEY);
+                if (savedData) {
+                    try {
+                        return JSON.parse(savedData) || [];
+                    } catch (e) {
+                        console.error("Erro ao carregar dados do localStorage:", e);
+                        return [];
+                    }
+                }
+                return [];
+            };
+
+            const saveMovements = () => {
+                try {
+                    localStorage.setItem(SAVE_KEY, JSON.stringify(movements));
+                    return true;
+                } catch (e) {
+                    console.error("Erro ao salvar dados no localStorage:", e);
+                    return false;
+                }
+            };
+
+            // Função para formatar data (AAAA-MM-DD para DD/MM/AAAA para exibição)
+            const formatDateForTable = (dateString) => {
+                if (!dateString) return '';
+                // Assume o formato YYYY-MM-DD do input type="date"
+                const [year, month, day] = dateString.split('-');
+                return `${day}/${month}/${year}`;
+            };
+            
+            // 2. Função para formatar moeda (Estilo Brasileiro)
+            const formatCurrency = (value) => {
+                return new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                    minimumFractionDigits: 2
+                }).format(value);
+            };
+
+            // 3. Renderizar a Tabela (UX)
+            const renderTable = () => {
+                tableBody.innerHTML = '';
+                if (movements.length === 0) {
+                     const row = tableBody.insertRow();
+                     row.innerHTML = `<td colspan="5" style="text-align: center; color: var(--secondary-text-color); font-style: italic;">Nenhuma movimentação registrada.</td>`;
+                     return;
+                }
+
+                movements.slice().reverse().forEach(mov => {
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `
+                        <td><span class="type-icon ${mov.tipo}"></span>${mov.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                        <td>${mov.data}</td>
+                        <td>${mov.motivo}</td>
+                        <td class="value ${mov.tipo}">${formatCurrency(mov.valor)}</td>
+                        <td>${formatCurrency(mov.saldo)}</td>
+                    `;
+                });
+            };
+
+            // 4. Função para Atualizar os KPIs
+            const updateKPIs = () => {
+                const saldoTotal = movements.length > 0 ? movements[movements.length - 1].saldo : 0;
+                let totalEntradasMes = 0;
+                let totalSaidasMes = 0;
+
+                movements.forEach(mov => {
+                    // Nota: Para um cálculo de mês preciso, você precisaria de um filtro de data aqui. 
+                    // No exemplo simplificado, soma-se todas as movimentações.
+                    if (mov.tipo === 'entrada') {
+                        totalEntradasMes += mov.valor;
+                    } else if (mov.tipo === 'saida') {
+                        totalSaidasMes += mov.valor;
+                    }
+                });
+
+                const fluxoLiquidoMes = totalEntradasMes - totalSaidasMes;
+                
+                // Atualiza os elementos no DOM
+                kpiSaldoTotal.textContent = formatCurrency(saldoTotal);
+                
+                kpiEntradasMes.textContent = formatCurrency(totalEntradasMes);
+                kpiEntradasMes.classList.toggle('green', totalEntradasMes >= 0);
+                
+                kpiSaidasMes.textContent = formatCurrency(totalSaidasMes);
+                kpiSaidasMes.classList.toggle('red', totalSaidasMes > 0);
+
+                kpiFluxoLiquido.textContent = formatCurrency(fluxoLiquidoMes);
+                kpiFluxoLiquido.classList.toggle('green', fluxoLiquidoMes >= 0);
+                kpiFluxoLiquido.classList.toggle('red', fluxoLiquidoMes < 0);
+            };
+
+            // 5. Lógica do Toggle (Muda cor do botão ao selecionar)
+            const updateButtonByToggle = () => {
+                const selected = document.querySelector('input[name="tipo"]:checked').value;
+                if (selected === 'entrada') {
+                    registerBtn.style.backgroundColor = 'var(--accent-green)';
+                    registerBtn.textContent = '+ Registrar Entrada';
+                } else {
+                    registerBtn.style.backgroundColor = 'var(--accent-red)';
+                    registerBtn.textContent = '+ Registrar Saída';
+                }
+                registerBtn.disabled = false;
+            };
+
+            toggleRadios.forEach(radio => {
+                radio.addEventListener('change', updateButtonByToggle);
+            });
+
+            // Define a data atual como padrão no input (UX)
+            const today = new Date().toISOString().split('T')[0];
+            dataTransacaoInput.value = today;
+
+            // *******************************************
+            // ** INICIALIZAÇÃO: CARREGA DADOS SALVOS **
+            // *******************************************
+            movements = loadMovements(); 
+            updateButtonByToggle();
+            renderTable();
+            updateKPIs(); 
+
+            // 6. Lógica de Submissão do Formulário
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const tipo = document.querySelector('input[name="tipo"]:checked').value;
+                const valor = parseFloat(document.getElementById('valor').value);
+                const motivo = document.getElementById('motivo').value;
+                const dataInput = dataTransacaoInput.value; 
+                const dataExibicao = formatDateForTable(dataInput);
+
+                const ultimoSaldo = movements.length > 0 ? movements[movements.length - 1].saldo : 0;
+                let novoSaldo = tipo === 'entrada' ? ultimoSaldo + valor : ultimoSaldo - valor;
+                novoSaldo = Math.round(novoSaldo * 100) / 100;
+
+                const newMovement = { tipo, data: dataExibicao, motivo, valor, saldo: novoSaldo };
+
+                movements.push(newMovement);
+                saveMovements(); // Salva automaticamente após o registro
+                
+                renderTable(); 
+                updateKPIs(); 
+
+                registerBtn.textContent = 'REGISTRADO!';
+                registerBtn.disabled = true;
+                form.reset();
+                document.getElementById('entrada').checked = true;
+                dataTransacaoInput.value = today; // Reseta a data para o dia atual
+
+                setTimeout(() => {
+                    updateButtonByToggle();
+                }, 1000);
+            });
+
+            // 7. Lógica do Botão "Limpar" (Limpa apenas o formulário)
+            clearBtn.addEventListener('click', () => {
+                form.reset();
+                document.getElementById('entrada').checked = true;
+                dataTransacaoInput.value = today; // Reseta a data
+                updateButtonByToggle();
+            });
+            
+            // 8. Lógica do Botão "Salvar" (Salva manualmente)
+            saveBtn.addEventListener('click', () => {
+                saveMovements();
+                saveBtn.textContent = 'Salvo!';
+                saveBtn.style.backgroundColor = 'var(--accent-green)'; 
+                setTimeout(() => {
+                    saveBtn.textContent = 'Salvar';
+                    saveBtn.style.backgroundColor = 'var(--accent-blue)';
+                }, 1000);
+            });
+
+            // 9. Lógica do Botão "Atualizar Dashboard"
+            refreshBtn.addEventListener('click', () => {
+                refreshBtn.textContent = 'Processando Dados...';
+                refreshBtn.disabled = true;
+                
+                setTimeout(() => {
+                    renderTable(); 
+                    updateKPIs(); 
+                    
+                    refreshBtn.textContent = 'Dashboard Atualizado!';
+                    refreshBtn.style.backgroundColor = 'var(--accent-green)';
+                    
+                    setTimeout(() => {
+                        refreshBtn.textContent = 'Atualizar Dashboard (Recalcular)';
+                        refreshBtn.style.backgroundColor = 'var(--text-color)';
+                        refreshBtn.disabled = false;
+                    }, 1500);
+                }, 800);
+            });
+
+            // 10. Lógica do Botão "Limpar TUDO (Resetar Dados)"
+            clearAllBtn.addEventListener('click', () => {
+                if (confirm("ATENÇÃO: Você tem certeza que deseja APAGAR TODOS os dados de movimentação e ZERAR o Dashboard? Esta ação é irreversível e remove os dados salvos.")) {
+                    movements = [];
+                    localStorage.removeItem(SAVE_KEY);
+                    
+                    renderTable();
+                    updateKPIs();
+
+                    clearAllBtn.textContent = 'DADOS ZERADOS!';
+                    setTimeout(() => {
+                        clearAllBtn.textContent = 'Limpar TUDO (Resetar Dados)';
+                    }, 1500);
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
